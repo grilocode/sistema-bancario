@@ -15,6 +15,30 @@ public abstract class ContaBancaria {
     private StatusConta status;
     private final LocalDateTime dataCriacao;
 
+    public ContaBancaria(UUID id, String numeroConta, String agencia, BigDecimal saldo, StatusConta status) {
+        this(id, numeroConta, agencia, saldo, status, LocalDateTime.now());
+    }
+
+    public ContaBancaria(UUID id, String numeroConta, String agencia, BigDecimal saldo, StatusConta status, LocalDateTime dataCriacao) {
+        if (id == null || numeroConta == null || agencia == null || saldo == null || status == null || dataCriacao == null) {
+            throw new IllegalArgumentException("Os parâmetros da conta não podem ser nulos.");
+        }
+
+        if (numeroConta.isBlank() || agencia.isBlank()) {
+            throw new IllegalArgumentException("O número da conta e a agência devem ser preenchidos.");
+        }
+
+        if (saldo.compareTo(BigDecimal.ZERO) < 0) {
+            throw new IllegalArgumentException("O saldo inicial não pode ser negativo.");
+        }
+
+        this.id = id;
+        this.numeroConta = numeroConta;
+        this.agencia = agencia;
+        this.saldo = saldo;
+        this.status = status;
+        this.dataCriacao = dataCriacao;
+    }
 
     public UUID getId() {
         return id;
@@ -28,7 +52,6 @@ public abstract class ContaBancaria {
         return agencia;
     }
 
-
     public BigDecimal getSaldo() {
         return saldo;
     }
@@ -37,56 +60,68 @@ public abstract class ContaBancaria {
         return status;
     }
 
-    public void setStatus(StatusConta status) {
-        this.status = status;
-    }
-
     public LocalDateTime getDataCriacao() {
         return dataCriacao;
     }
 
-    public ContaBancaria(UUID id, String numeroConta, String agencia, BigDecimal saldo, StatusConta status, LocalDateTime dataCriacao) {
-        this.id = id;
-        this.numeroConta = numeroConta;
-        this.agencia = agencia;
-        this.saldo = saldo;
-        this.status = status;
-        this.dataCriacao = dataCriacao;
-    }
-
     public void depositar(BigDecimal valor) {
+        if (status != StatusConta.ATIVA) {
+            throw new IllegalArgumentException("Não é possível realizar a operação pois a conta não está ativa.");
+        }
+
+        if (valor == null || valor.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("O valor do depósito deve ser maior que zero.");
+        }
+
         this.saldo = this.saldo.add(valor);
     }
 
     public void sacar(BigDecimal valor) {
+        if (status != StatusConta.ATIVA) {
+            throw new IllegalArgumentException("Não é possível realizar a operação pois a conta não está ativa.");
+        }
+
+        if (valor == null || valor.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("O valor do saque deve ser maior que zero.");
+        }
+
+        if (valor.compareTo(this.saldo) > 0) {
+            throw new IllegalArgumentException("Saldo insuficiente para realizar o saque.");
+        }
+
         this.saldo = this.saldo.subtract(valor);
     }
 
-    public BigDecimal consultarSaldo() {
-        return this.saldo;
-    }
-
     public void bloquear(){
+        if (status == StatusConta.ENCERRADA) {
+            throw new IllegalArgumentException("Uma conta encerrada não pode ser bloqueada.");
+        }
         this.status = StatusConta.BLOQUEADA;
     }
 
     public void ativar(){
+        if (status == StatusConta.ENCERRADA) {
+            throw new IllegalArgumentException("Uma conta encerrada não pode ser reativada.");
+        }
         this.status = StatusConta.ATIVA;
     }
 
     public void encerrar(){
-        this.status = StatusConta.ENCERRADA;
+        if (status == StatusConta.ATIVA || status == StatusConta.BLOQUEADA) {
+            this.status = StatusConta.ENCERRADA;
+        }
     }
 
     @Override
     public String toString() {
-        return "ContaBancaria{" +
-                "id=" + id +
-                ", numeroConta='" + numeroConta + '\'' +
-                ", agencia='" + agencia + '\'' +
-                ", saldo=" + saldo +
-                ", status=" + status +
-                ", dataCriacao=" + dataCriacao +
-                '}';
+        return String.format(
+                "ContaBancaria{id=%s, numeroConta='%s', agencia='%s', saldo=%s, status=%s, dataCriacao=%s}",
+                id,
+                numeroConta,
+                agencia,
+                saldo,
+                status,
+                dataCriacao
+        );
     }
 }

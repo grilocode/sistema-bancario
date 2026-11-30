@@ -7,8 +7,8 @@ import java.util.*;
 public class Cliente {
 
     private final UUID id;
-    private String nome;
-    private String cpf;
+    private final String nome;
+    private final String cpf;
     private String telefone;
     private String email;
     private final LocalDate dataNascimento;
@@ -17,13 +17,17 @@ public class Cliente {
     private final List<ContaBancaria> contas = new ArrayList<>();
 
     public Cliente(UUID id, String nome, String cpf, String telefone, String email, LocalDate dataNascimento) {
+        this(id, nome, cpf, telefone, email, dataNascimento, LocalDateTime.now());
+    }
+
+    public Cliente(UUID id, String nome, String cpf, String telefone, String email, LocalDate dataNascimento, LocalDateTime dataCadastro) {
         this.id = id;
         this.nome = nome;
         this.cpf = cpf;
         this.telefone = telefone;
         this.email = email;
         this.dataNascimento = dataNascimento;
-        this.dataCadastro = LocalDateTime.now();
+        this.dataCadastro = dataCadastro;
     }
 
     public UUID getId() {
@@ -76,14 +80,14 @@ public class Cliente {
 
     @Override
     public String toString() {
-        return "Cliente{" +
-                "id=" + id +
-                ", nome='" + nome + '\'' +
-                ", cpf='" + cpf + '\'' +
-                ", telefone='" + telefone + '\'' +
-                ", email='" + email + '\'' +
-                ", dataNascimento=" + dataNascimento +
-                ", dataCadastro=" + dataCadastro +
-                '}';
+        return "Cliente {\n" +
+                "  ID: " + id + "\n" +
+                "  Nome: " + nome + "\n" +
+                "  CPF: " + cpf + "\n" +
+                "  Telefone: " + telefone + "\n" +
+                "  E-mail: " + email + "\n" +
+                "  Data de nascimento: " + dataNascimento + "\n" +
+                "  Data de cadastro: " + dataCadastro + "\n" +
+                "}";
     }
 }

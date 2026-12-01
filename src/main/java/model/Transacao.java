@@ -10,22 +10,95 @@ import java.util.UUID;
 public class Transacao {
 
     private final UUID id;
-    private BigDecimal valor;
-    private TipoTransacao tipoTransacao;
+    private final BigDecimal valor;
+    private final TipoTransacao tipoTransacao;
     private StatusTransacao statusTransacao = StatusTransacao.PENDENTE;
-    private String descricao;
+    private final String descricao;
     private final LocalDateTime dataCriacao;
+    private final ContaBancaria contaOrigem;
+    private final ContaBancaria contaDestinatario;
 
-    private ContaBancaria contaOrigem;
-    private ContaBancaria contaDestinatario;
+    public Transacao(
+            UUID id,
+            BigDecimal valor,
+            TipoTransacao tipoTransacao,
+            StatusTransacao statusTransacao,
+            String descricao,
+            LocalDateTime dataCriacao,
+            ContaBancaria contaOrigem,
+            ContaBancaria contaDestinatario
+    ) {
+        if (id == null) {
+            throw new IllegalArgumentException("O ID da transação não pode ser nulo.");
+        }
+        if (valor == null || valor.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("O valor da transação deve ser maior que zero.");
+        }
+        if (tipoTransacao == null) {
+            throw new IllegalArgumentException("O tipo da transação não pode ser nulo.");
+        }
+        if (statusTransacao == null) {
+            throw new IllegalArgumentException("O status da transação não pode ser nulo.");
+        }
+        if (descricao == null || descricao.isBlank()) {
+            throw new IllegalArgumentException("A descrição da transação não pode ser vazia.");
+        }
+        if (dataCriacao == null) {
+            throw new IllegalArgumentException("A data de criação não pode ser nula.");
+        }
 
-    public Transacao(UUID id, BigDecimal valor, TipoTransacao tipoTransacao, StatusTransacao statusTransacao, String descricao, LocalDateTime dataCriacao) {
+        switch (tipoTransacao) {
+            case DEPOSITO:
+                if (contaDestinatario == null) {
+                    throw new IllegalArgumentException("A conta de destino não deve ser nula.");
+                }
+                break;
+
+            case SAQUE:
+                if (contaOrigem == null) {
+                    throw new IllegalArgumentException("A conta de origem não deve ser nula.");
+                }
+                break;
+
+            case TRANSFERENCIA:
+                if (contaOrigem == null || contaDestinatario == null) {
+                    throw new IllegalArgumentException("A conta de origem e a conta de destino não podem ser nulas.");
+                }
+                break;
+        }
+
         this.id = id;
         this.valor = valor;
         this.tipoTransacao = tipoTransacao;
         this.statusTransacao = statusTransacao;
         this.descricao = descricao;
         this.dataCriacao = dataCriacao;
+        this.contaOrigem = contaOrigem;
+        this.contaDestinatario = contaDestinatario;
+    }
+
+    public void concluir() {
+        if (statusTransacao != StatusTransacao.PENDENTE) {
+            throw new IllegalArgumentException("A transação não pode ser concluída.");
+        }
+
+        this.statusTransacao = StatusTransacao.CONCLUIDA;
+    }
+
+    public void cancelar() {
+        if (statusTransacao != StatusTransacao.PENDENTE) {
+            throw new IllegalArgumentException("A transação não pode ser cancelada.");
+        }
+
+        this.statusTransacao = StatusTransacao.FALHOU;
+    }
+
+    public void estornar() {
+        if (statusTransacao != StatusTransacao.CONCLUIDA) {
+            throw new IllegalArgumentException("A transação não pode ser estornada.");
+        }
+
+        this.statusTransacao = StatusTransacao.ESTORNADA;
     }
 
     public UUID getId() {
@@ -36,47 +109,27 @@ public class Transacao {
         return valor;
     }
 
-    public void setValor(BigDecimal valor) {
-        this.valor = valor;
-    }
-
     public TipoTransacao getTipoTransacao() {
         return tipoTransacao;
-    }
-
-    public void setTipoTransacao(TipoTransacao tipoTransacao) {
-        this.tipoTransacao = tipoTransacao;
     }
 
     public StatusTransacao getStatusTransacao() {
         return statusTransacao;
     }
 
-    public void setStatusTransacao(StatusTransacao statusTransacao) {
-        this.statusTransacao = statusTransacao;
-    }
-
     public String getDescricao() {
         return descricao;
-    }
-
-    public void setDescricao(String descricao) {
-        this.descricao = descricao;
     }
 
     public LocalDateTime getDataCriacao() {
         return dataCriacao;
     }
 
-    public void concluir() {
-        this.statusTransacao = StatusTransacao.CONCLUIDA;
+    public ContaBancaria getContaOrigem() {
+        return contaOrigem;
     }
 
-    public void cancelar() {
-        this.statusTransacao = StatusTransacao.FALHOU;
-    }
-
-    public void estornar() {
-        this.statusTransacao = StatusTransacao.ESTORNADA;
+    public ContaBancaria getContaDestinatario() {
+        return contaDestinatario;
     }
 }
